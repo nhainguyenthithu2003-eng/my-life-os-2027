@@ -1,8 +1,8 @@
 /* MY LIFE OS — service worker: mở được app khi mất mạng.
    Dữ liệu của bạn KHÔNG nằm ở đây; chỉ lưu khung giao diện. */
-const CACHE = 'mylifeos-indep-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'mylifeos-pub-2';
+const ASSETS = ['./', './index.html', './supabase.js', './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './chinh-sach-bao-mat.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

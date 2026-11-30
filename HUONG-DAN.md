@@ -1,78 +1,136 @@
-# MY LIFE OS — Đưa lên GitHub và cài như ứng dụng
+# MY LIFE OS 2.1 — Bản công khai, đăng nhập bằng Gmail + mật khẩu
 
-Bản **độc lập tối đa**: chỉ dùng GitHub để đặt trang web. Không cần Supabase hay Netlify.
-Dữ liệu được **mã hoá AES-256** và **chỉ lưu trên từng thiết bị**, không gửi lên bất kỳ máy chủ nào.
+**Ai cũng tự tạo tài khoản được:** chỉ cần Gmail của họ và một mật khẩu tự đặt. Không cần Google Cloud, không cần dịch vụ gửi email.
+
+- **Mỗi tài khoản có kho dữ liệu riêng.** Máy chủ chỉ trả dữ liệu cho đúng tài khoản đang đăng nhập.
+- **Một mật khẩu duy nhất** vừa để đăng nhập, vừa là chìa khoá mã hoá dữ liệu (AES-256, mã hoá ngay trên máy người dùng).
+- **Nhiều thiết bị, nhiều tài khoản:** đăng nhập cùng email + mật khẩu trên điện thoại, iPad, laptop là thấy cùng dữ liệu, tự đồng bộ. Mỗi máy đổi qua lại giữa các tài khoản được.
+- **Nhanh:** dữ liệu được lưu sẵn trên máy, mỗi lần đồng bộ chỉ tải phần thay đổi, mất mạng vẫn mở được.
+- **Quên mật khẩu là mất dữ liệu.** Không ai khôi phục được.
+
+Thời gian thiết lập: khoảng 15–20 phút, chủ web chỉ làm **một lần**.
 
 ---
 
-## Trong thư mục có gì
+## Trong thư mục
 
-| File | Công dụng |
+| File | Tải lên GitHub? | Công dụng |
+|---|---|---|
+| `index.html` | ✅ | Toàn bộ ứng dụng (phải điền 2 dòng cấu hình) |
+| `supabase.js` | ✅ | Thư viện kết nối |
+| `sw.js`, `manifest.webmanifest` | ✅ | Cài như app, mở được khi mất mạng |
+| `icon-*.png`, `apple-touch-icon.png` | ✅ | Biểu tượng app |
+| `chinh-sach-bao-mat.html` | ✅ | Trang chính sách bảo mật |
+| `supabase-setup.sql` | ❌ | Chạy 1 lần trong Supabase |
+| `HUONG-DAN.md` | ❌ | File này |
+
+---
+
+## Bước 1 — Supabase
+
+**1.1** Vào <https://supabase.com> → **New project** → đặt tên → chọn Region gần Việt Nam nhất có thể (Singapore, hoặc Tokyo / Seoul) → **Create**.
+Bạn cũng có thể dùng lại một dự án Supabase đã có.
+
+**1.2** Vào **SQL Editor → New query** → dán **toàn bộ** file `supabase-setup.sql` → **Run** → thấy *Success*.
+
+**1.3** Lấy 2 giá trị kết nối:
+- **Project URL** = `https://` + **Project ID** + `.supabase.co`. Project ID nằm ở **Project Settings → General**.
+  Hoặc bấm nút **Connect** ở thanh trên cùng, chép phần sau `SUPABASE_URL=`.
+- **Khoá:** vào **Project Settings → API Keys** và chép **Publishable key** (`sb_publishable_...`). Nếu không có, mở tab **Legacy API keys** và chép khoá **anon** (`eyJ...`).
+  **Không** dùng khoá *secret* / *service_role*.
+
+**1.4** Tắt xác nhận email: vào **Authentication → Sign In / Providers → Email** → tắt **Confirm email** → **Save**.
+Người dùng sẽ vào được ngay sau khi tạo tài khoản, không cần mở email.
+
+---
+
+## Bước 2 — Điền cấu hình
+
+Mở `index.html` bằng Notepad / TextEdit / VS Code. Gần đầu file, sửa 2 dòng:
+
+```js
+const SUPABASE_URL = 'https://abcdefghijklmnop.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_xxxxxxxx';
+```
+
+Lưu ý: URL không có dấu `/` ở cuối, và giữ nguyên hai dấu nháy `'...'`.
+
+Mở `chinh-sach-bao-mat.html` và thay `EMAIL_LIEN_HE_CUA_BAN` bằng email liên hệ của bạn. Lưu cả hai file.
+
+---
+
+## Bước 3 — GitHub Pages
+
+1. Vào kho `my-life-os` (hoặc tạo mới: **+ → New repository** → **Public**).
+2. **Add file → Upload files** → kéo **các file có dấu ✅** vào (kéo các file, không kéo cả thư mục). File trùng tên sẽ tự được thay bằng bản mới → **Commit changes**.
+3. **Settings → Pages** → *Deploy from a branch* → `main` / `(root)` → **Save**.
+4. Link web: **`https://TEN-TAI-KHOAN.github.io/my-life-os/`**
+
+---
+
+## Bước 4 — Báo link web cho Supabase
+
+Vào **Authentication → URL Configuration**:
+- **Site URL:** link web ở trên.
+- **Redirect URLs → Add URL:** link web + `**`, ví dụ `https://TEN-TAI-KHOAN.github.io/my-life-os/**`
+
+Bấm **Save**. Mở link web, tạo tài khoản để thử.
+
+---
+
+## Người dùng sử dụng thế nào
+
+1. Mở link web → tab **Tạo tài khoản** → nhập Gmail + mật khẩu → **Tạo tài khoản** → **Tạo không gian của tôi**.
+2. Cài như app:
+   - **iPhone / iPad:** Safari → **Chia sẻ** → **Thêm vào MH chính**.
+   - **Android:** Chrome → **⋮** → **Cài đặt ứng dụng**.
+   - **Laptop:** Chrome hoặc Edge → biểu tượng **Cài đặt** trên thanh địa chỉ.
+3. Trên thiết bị khác: tab **Đăng nhập** → cùng email + mật khẩu → dữ liệu hiện ra.
+4. Đổi mật khẩu: **Cài đặt → Đổi mật khẩu**. Mật khẩu mới áp dụng cho mọi thiết bị.
+
+---
+
+## Quản lý tài khoản (dành cho chủ web)
+
+Vào Supabase → **Authentication → Users**:
+
+| Việc cần làm | Cách làm |
 |---|---|
-| `index.html` | Toàn bộ ứng dụng |
-| `sw.js`, `manifest.webmanifest` | Cho phép cài như app và mở được khi mất mạng |
-| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | Biểu tượng app |
-| `HUONG-DAN.md` | File bạn đang đọc (không cần tải lên GitHub) |
+| Xem danh sách tài khoản | Danh sách gồm email, ngày tạo, lần đăng nhập cuối |
+| Xoá tài khoản (cả dữ liệu) | Bấm vào tài khoản → **Delete user** |
+| Tạo tài khoản cho ai đó | **Add user → Create new user** → nhập email + mật khẩu → tích *Auto Confirm User* |
+| Tạm đóng đăng ký mới | **Authentication → Sign In / Providers** → tắt *Allow new users to sign up* |
+
+**Chặn một tài khoản** (chạy trong **SQL Editor**):
+```sql
+update auth.users set banned_until = '2999-01-01' where email = 'ten@gmail.com';
+-- bỏ chặn:
+update auth.users set banned_until = null where email = 'ten@gmail.com';
+```
+
+**Xem dung lượng từng người** (chạy trong **SQL Editor**):
+```sql
+select u.email, u.last_sign_in_at, count(v.name) as so_muc,
+       pg_size_pretty(coalesce(sum(pg_column_size(v.data)),0)) as dung_luong
+from auth.users u left join public.vault v on v.user_id = u.id
+group by u.id order by sum(pg_column_size(v.data)) desc nulls last;
+```
+
+**Bạn không thể:**
+- Đọc nội dung của người dùng: dữ liệu đã được mã hoá.
+- Lấy lại mật khẩu cho ai. Đổi mật khẩu đăng nhập trong Supabase cũng **không** mở được dữ liệu cũ.
+
+**Người quên mật khẩu** có hai lựa chọn: tạo tài khoản mới bằng email khác, hoặc nhờ bạn xoá tài khoản cũ để đăng ký lại bằng cùng email. Dữ liệu cũ sẽ mất.
 
 ---
 
-## Bước 1 — Tạo kho trên GitHub
+## Dung lượng và chi phí
 
-1. Đăng nhập **github.com**.
-2. Bấm dấu **+** ở góc trên bên phải → **New repository**.
-3. **Repository name:** `my-life-os`
-4. Chọn **Public**. Tài khoản miễn phí bắt buộc chọn Public để dùng GitHub Pages.
-5. Bấm **Create repository**.
-
-## Bước 2 — Tải file lên
-
-1. Trong trang kho vừa tạo, bấm dòng chữ **uploading an existing file**.
-2. Mở thư mục `MY-LIFE-OS` trên máy và **chọn tất cả các file bên trong** (Ctrl+A trên Windows, Cmd+A trên Mac).
-   **Kéo các file**, đừng kéo cả thư mục, để `index.html` nằm ngay ngoài cùng của kho.
-3. Đợi tải xong, bấm **Commit changes**.
-
-## Bước 3 — Bật trang web
-
-1. Trong kho, vào **Settings** → menu bên trái chọn **Pages**.
-2. Mục **Source**: chọn **Deploy from a branch**.
-3. Mục **Branch**: chọn **main** và **/ (root)** → **Save**.
-4. Đợi 1–2 phút rồi tải lại trang. Phía trên sẽ hiện link:
-   **`https://TEN-TAI-KHOAN.github.io/my-life-os/`**
-
----
-
-## Bước 4 — Cài như ứng dụng
-
-> **Quan trọng với iPhone / iPad:** cài app **trước**, rồi mở app từ màn hình chính để tạo mật khẩu.
-> App trên màn hình chính và Safari lưu dữ liệu **riêng** với nhau.
-
-- **iPhone / iPad:** mở link bằng **Safari** → nút **Chia sẻ** (ô vuông có mũi tên lên) → **Thêm vào MH chính** → **Thêm**.
-- **Android:** mở bằng **Chrome** → menu **⋮** → **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**).
-- **Laptop – Chrome:** bấm biểu tượng **cài đặt** ở cuối thanh địa chỉ, hoặc menu **⋮** → **Truyền, lưu và chia sẻ** → **Cài đặt trang dưới dạng ứng dụng**.
-- **Laptop – Edge:** menu **…** → **Ứng dụng** → **Cài đặt trang web này dưới dạng ứng dụng**.
-- **Mac – Safari:** menu **Tệp** → **Thêm vào Dock**.
-
-Sau khi cài, app có biểu tượng riêng, chạy toàn màn hình và mở được cả khi không có mạng.
-
----
-
-## Chuyển dữ liệu giữa các thiết bị
-
-Mỗi thiết bị giữ dữ liệu riêng. Để chuyển:
-1. Trên máy cũ: **Cài đặt → Tải file sao lưu**.
-2. Gửi file sang máy mới (Zalo, AirDrop, email, USB…).
-3. Trên máy mới: mở app → **Cài đặt → Nhập từ file**.
+- Gói miễn phí của Supabase: tối đa 2 dự án, mỗi dự án 50.000 người dùng hoạt động/tháng, 500 MB dữ liệu, 5 GB băng thông/tháng. Dự án bị tạm dừng nếu cả tuần không ai dùng.
+- Đủ thoải mái cho **vài trăm người dùng thường xuyên**. Theo dõi trong **Reports / Usage**. Khi gần chạm giới hạn, nâng gói Pro. App không cần sửa gì.
 
 ## Cập nhật app sau này
 
-Vào kho trên GitHub → **Add file → Upload files** → kéo file mới vào (ví dụ `index.html`) → **Commit changes**.
-Khoảng một phút sau, app trên các thiết bị tự nhận bản mới khi được mở lại.
-
-## Bảo mật — đọc kỹ
-
-- **Quên mật khẩu là mất dữ liệu.** Không ai giải mã giúp được.
-- **Sao lưu định kỳ:** vào **Cài đặt → Tải file sao lưu**. File này **không mã hoá**, hãy cất kỹ.
-- **Kho GitHub công khai** nghĩa là ai cũng xem được *mã nguồn web*, nhưng **không ai thấy dữ liệu của bạn**, vì dữ liệu chỉ nằm trên thiết bị của bạn.
-- App tự khoá sau 10 phút không dùng. Thời gian này đổi được trong Cài đặt.
+Tải file mới đè lên trong GitHub (**Add file → Upload files**). **Nhớ điền lại 2 dòng cấu hình** trong `index.html` trước khi tải lên. Người dùng nhận bản mới khi mở lại app.
 
 *MY LIFE OS · Your Life. Your Plans. Your Future.*
